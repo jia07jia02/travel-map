@@ -870,8 +870,10 @@ body.cl-open #spotBack{z-index:5500}
   .hbtn{font-size:12px;padding:7px 11px;border-radius:8px}
   .hstat{font-size:11px;padding-right:4px}
   .map-legend{display:none !important}
-  .cal-body.open{max-height:400px}
-  .cal-day{aspect-ratio:auto;height:38px}
+  .app{height:100vh;height:100dvh;min-height:0;overflow-x:hidden;overflow-y:auto;-webkit-overflow-scrolling:touch}
+  .sidebar{flex:none;height:auto;overflow:visible}
+  .slist{flex:none;overflow:visible}
+  .cal-body.open{max-height:520px}
 }
 @media(max-width:700px){
   .cl-top .cl-pos{display:none}
@@ -1662,7 +1664,7 @@ body.cl-open #spotBack{z-index:5500}
 </div>
 
 <script>
-var APP_VERSION='1.8.4';
+var APP_VERSION='1.8.5';
 
 var DEF_QUESTS=[
   {id:'q1',icon:'⛩',name:'東京十社巡禮',desc:'收集紀念繪馬，共 10 社',items:[
