@@ -1639,7 +1639,7 @@ body.cl-open #spotBack{z-index:5500}
 </div>
 
 <script>
-var APP_VERSION='1.8';
+var APP_VERSION='1.8.1';
 
 var DEF_QUESTS=[
   {id:'q1',icon:'⛩',name:'東京十社巡禮',desc:'收集紀念繪馬，共 10 社',items:[
@@ -2671,7 +2671,7 @@ function openPanelSpot(id,fromDate){
   if(isCastle(spot)){
     var bl={'100':'🏯 日本100名城','zoku100':'🏯 續100名城','other':'📜 其他登城章'};
     var bL=spot.castleBook?(bl[spot.castleBook]||'—'):'尚未分類';
-    var sI=spot.castleStamp?'<img src="'+spot.castleStamp+'" alt="登城章">':'<div class="nocs">🏯</div>';
+    var sI=spot.castleStamp?'<img src="'+escH(resolveImgUrl(spot.castleStamp))+'" alt="登城章" referrerpolicy="no-referrer">':'<div class="nocs">🏯</div>';
     csHTML='<div class="cs-section"><div class="cs-hd"><span class="cs-title">🏯 名城集印帳</span><button class="pbtn" onclick="APP.openSpotModal('+id+',1)">✏️ 編輯</button></div><div class="cs-bd"><div class="cs-img">'+sI+'</div><div class="cs-meta"><div class="cs-book">'+bL+'</div>'+(spot.date?'<div class="cs-date">📅 登城日：'+fmtD(spot.date)+'</div>':'')+(spot.castleStamp?'':'<div style="font-size:10px;color:var(--ink-xl);margin-top:4px">尚未上傳實體印章</div>')+'</div></div></div>';
   }
 
@@ -3453,7 +3453,7 @@ function renderSbContent(){
     var spot=byName[castle.name];
     var hasPhoto=spot&&spot.castleStamp;
     var imgContent=hasPhoto
-      ?'<img src="'+spot.castleStamp+'" style="width:100%;height:100%;object-fit:cover;display:block">'
+      ?'<img src="'+escH(resolveImgUrl(spot.castleStamp))+'" referrerpolicy="no-referrer" style="width:100%;height:100%;object-fit:cover;display:block">'
       :'<div class="sb-cell-lock"><div class="sb-lock-icon">🔒</div></div>';
 
     var dateStr=spot&&spot.date?fmtD(spot.date):'登城日期：＿＿年＿＿月＿＿日';
