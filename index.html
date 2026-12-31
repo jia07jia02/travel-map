@@ -709,7 +709,7 @@ header{position:fixed;top:0;left:0;right:0;height:var(--hh);background:var(--whi
 .jp-spot-chip{font-size:11px;color:var(--ink-l);padding-left:10px;position:relative;line-height:1.6;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .jp-spot-chip::before{content:'·';position:absolute;left:2px;color:var(--sage)}
 .jp-note{font-size:10px;color:var(--ink-l);line-height:1.6;white-space:pre-wrap;margin-top:3px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
-.jp-note-top{margin:0;padding:0 16px 8px;font-size:11px}
+.jp-note-top{margin:0;padding:0 16px 8px;font-size:11px;font-style:italic}
 .jp-add-day{margin:10px 16px;padding:6px 12px;background:transparent;border:1px dashed var(--border);border-radius:6px;font-size:11px;color:var(--ink-l);cursor:pointer;width:calc(100% - 32px);transition:all .15s;font-family:inherit}
 .jp-add-day:hover{border-color:var(--sage);color:var(--ink);background:var(--surface)}
 /* Journey edit modal */
@@ -1510,7 +1510,7 @@ header{position:fixed;top:0;left:0;right:0;height:var(--hh);background:var(--whi
 </div>
 
 <script>
-var APP_VERSION='1.6.2';
+var APP_VERSION='1.6.3';
 
 var DEF_QUESTS=[
   {id:'q1',icon:'⛩',name:'東京十社巡禮',desc:'收集紀念繪馬，共 10 社',items:[
