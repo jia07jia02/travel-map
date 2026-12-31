@@ -806,7 +806,8 @@ header{position:fixed;top:0;left:0;right:0;height:var(--hh);background:var(--whi
 .cl-intro{left:118px;top:712px;width:964px;height:290px;font-size:25px;line-height:1.55;overflow:hidden;white-space:pre-wrap;word-break:break-all;color:#5a3a1c;font-weight:500}
 .cl-stamp{left:144px;top:1060px;width:466px;height:534px}
 .cl-stamp .si{position:absolute;left:44px;top:46px;width:378px;height:388px;display:flex;align-items:center;justify-content:center}
-.cl-stamp .si img{max-width:100%;max-height:100%;object-fit:contain;display:block}
+.cl-stamp .si{overflow:hidden}
+.cl-stamp .si img{max-width:100%;max-height:100%;object-fit:contain;display:block;transform:scale(var(--sz,1.5))}
 .cl-stamp .si .cl-ph{font-size:26px;font-style:normal;text-align:center;line-height:1.6}
 .cl-stamp .sd{position:absolute;left:0;right:0;top:474px;text-align:center;font-size:23px;line-height:36px;color:#6B4423;font-weight:500}
 .cl-quote{left:722px;top:1128px;width:288px;height:158px;display:flex;align-items:center;justify-content:center;text-align:center;font-size:23px;line-height:1.5;color:#6B4423;font-weight:500;overflow:hidden;word-break:break-all;white-space:pre-wrap}
@@ -824,9 +825,9 @@ header{position:fixed;top:0;left:0;right:0;height:var(--hh);background:var(--whi
 .cl-photo .pi{position:absolute;left:61px;top:110px;width:376px;height:430px;border-radius:0;overflow:hidden;background:rgba(181,139,92,.06);display:flex;align-items:center;justify-content:center}
 .cl-photo .pi img{width:100%;height:100%;object-fit:cover;display:block}
 .cl-photo .pi .cl-ph{font-size:26px;font-style:normal;text-align:center;line-height:1.7}
-.cl-rule1,.cl-rule2{position:absolute;pointer-events:none;background-image:repeating-linear-gradient(to bottom,transparent 0,transparent 62px,rgba(181,139,92,.8) 62px,rgba(181,139,92,.8) 65px)}
-.cl-rule1{left:103px;top:172px;width:402px;height:520px}
-.cl-rule2{left:103px;top:692px;width:935px;height:910px}
+.cl-rule1,.cl-rule2{position:absolute;pointer-events:none;background-image:repeating-linear-gradient(to bottom,transparent 0,transparent calc(65px - var(--lh,3px)),rgba(181,139,92,.8) calc(65px - var(--lh,3px)),rgba(181,139,92,.8) 65px)}
+.cl-rule1{left:103px;top:172px;width:402px;height:522px}
+.cl-rule2{left:103px;top:692px;width:935px;height:912px}
 .cl-km{position:absolute;pointer-events:none;mix-blend-mode:multiply;opacity:.95}
 .cl-km.err{mix-blend-mode:normal;border:3px dashed rgba(200,60,60,.7);color:#c33;font-size:24px;line-height:1.5;white-space:pre-line;display:flex;align-items:center;justify-content:center;text-align:center;background:rgba(255,255,255,.7)}
 .cl-km img{width:100%;height:100%;object-fit:contain;display:block;filter:url(#clTint)}
@@ -1639,7 +1640,7 @@ body.cl-open #spotBack{z-index:5500}
 </div>
 
 <script>
-var APP_VERSION='1.8.1';
+var APP_VERSION='1.8.3';
 
 var DEF_QUESTS=[
   {id:'q1',icon:'⛩',name:'東京十社巡禮',desc:'收集紀念繪馬，共 10 社',items:[
@@ -5527,7 +5528,7 @@ function clLeftHTML(no){
     '<div><span class="k">城　　　主</span>：'+escH(clVal(no,'lord'))+'</div>'+
     '<div><span class="k">城郭形式</span>：'+escH(clVal(no,'type'))+'</div></div>';
   h+='<div class="cl-f ed cl-intro" data-f="intro" data-fit="h" data-min="16">'+(L.intro?escH(L.intro):'<span class="cl-ph">點此輸入城堡簡介…</span>')+'</div>';
-  h+='<div class="cl-f ed cl-stamp" data-f="stamp"><div class="si">'+(sp&&sp.castleStamp?clImg(sp.castleStamp):'<div class="cl-ph">尚未蒐集<br>點此登錄印章</div>')+'</div><div class="sd">'+clDateStr(sp&&sp.date)+'</div></div>';
+  h+='<div class="cl-f ed cl-stamp" data-f="stamp"><div class="si">'+(sp&&sp.castleStamp?clImg(sp.castleStamp).replace('<img ','<img style="--sz:'+((L.stampScale||150)/100)+'" '):'<div class="cl-ph">尚未蒐集<br>點此登錄印章</div>')+'</div><div class="sd">'+clDateStr(sp&&sp.date)+'</div></div>';
   h+='<div class="cl-f ed cl-quote-hit" data-f="quote"></div>';
   h+='<div class="cl-f cl-quote" data-fit="h" data-min="14" style="pointer-events:none">'+(L.quote?escH(L.quote):'<span class="cl-ph">一段話…</span>')+'</div>';
   var wx=(L.weather||[]).join(' ');
@@ -5587,8 +5588,13 @@ function clLayout(){
   var pw=mode==='single'?1198:2396;
   var k=Math.max(.05,Math.min((W-(mode==='single'?16:110))/pw,(H-16)/1700))*(clEditMode?1:.9);
   var wrap=clEl('clWrap'),sp=clEl('clSpread');
+  // 讓橫線間距＝整數個裝置像素、粗細一致，避免縮放後粗細不均
+  var dpr=window.devicePixelRatio||1,N=Math.max(1,Math.floor(65*k*dpr));k=N/(65*dpr)*1.00005;
+  var T=Math.max(1,Math.round(3*k*dpr));sp.style.setProperty('--lh',(T/(k*dpr))+'px');
   wrap.style.width=Math.round(pw*k)+'px';wrap.style.height=Math.round(1700*k)+'px';
   sp.style.width=pw+'px';sp.style.height='1700px';sp.style.transform='scale('+k+')';
+  var yy=(sp.getBoundingClientRect().top+237*k)*dpr,sh=(Math.round(yy)+.03-yy)/dpr;
+  if(sh)sp.style.transform='translateY('+sh+'px) scale('+k+')';
 }
 function clGo(dir){
   if(clAnim)return;
@@ -5639,19 +5645,19 @@ function clTocOpen(focus){clEl('clTocQ').value='';clTocRender();clEl('clTocModal
 function clJump(no){clEl('clTocModal').classList.remove('open');clNo=no;clSide=0;if(clAnim)clAnim=false;clRenderPages();}
 
 // ── Edit popup ──
-var CL_EDIT_TITLES={addr:'城地址',sketch:'城堡插圖',info:'城堡基本資訊',intro:'城堡簡介',quote:'一段話',score:'登城難度・天氣・心境',photo:'攻城照片',notes:'攻城心得',kamon:'家紋'};
+var CL_EDIT_TITLES={addr:'城地址',sketch:'城堡插圖',info:'城堡基本資訊',intro:'城堡簡介',quote:'一段話',score:'登城難度・天氣・心境',photo:'攻城照片',notes:'攻城心得',kamon:'家紋',stamp:'登城章'};
 function clStarsEditHTML(v){
   var h='';
   for(var i=1;i<=5;i++){h+='<span class="'+(v>=i?'on':'')+'">★'+((v>=i-.5&&v<i)?'<i>★</i>':'')+'<b class="h1" data-v="'+(i-.5)+'"></b><b class="h2" data-v="'+i+'"></b></span>';}
   return h;
 }
 function clOpenEdit(no,f){
-  if(f==='stamp'){clEditStamp(no);return;}
   var L=clLog(no),b='';
   clEditState={no:no,f:f,rating:L.rating||0,wx:(L.weather||[]).slice()};
   var c=clCastle(no);
   clEl('clEditTitle').textContent='No.'+clPad(no)+' '+c.name+'｜'+CL_EDIT_TITLES[f];
-  if(f==='addr')b='<div class="field"><label>城地址</label><input type="text" id="clE_addr" value="'+escH(clVal(no,'addr'))+'"></div>';
+  if(f==='stamp')b='<div class="field"><label>印章大小</label><select id="clE_stz">'+[['100','100%'],['130','130%'],['150','150%（預設）'],['160','160%']].map(function(o){return'<option value="'+o[0]+'"'+(String(L.stampScale||150)===o[0]?' selected':'')+'>'+o[1]+'</option>';}).join('')+'</select><div class="hint">印章圖放大後，超出框的部分會被裁掉；印章圖四周留白較多時可調大。</div></div><div class="field"><button type="button" class="btn-cancel" id="clStampGo" style="width:100%">✏️ 編輯登城章圖片／登城日（開啟景點編輯）</button></div>';
+  else if(f==='addr')b='<div class="field"><label>城地址</label><input type="text" id="clE_addr" value="'+escH(clVal(no,'addr'))+'"></div>';
   else if(f==='sketch')b='<div class="field"><label>城堡插圖網址</label><input type="text" id="clE_sketch" placeholder="https://..." value="'+escH(L.sketch||'')+'"><div class="hint">顯示在左頁右上方，會自動淡出邊緣；清空則移除</div></div>';
   else if(f==='info')b=['year:築城年','builder:築城主','lord:城主','type:城郭形式'].map(function(x){var p=x.split(':');return'<div class="field"><label>'+p[1]+'</label><input type="text" id="clE_'+p[0]+'" value="'+escH(clVal(no,p[0]))+'"></div>';}).join('')+'<div class="hint">預設資料僅供參考，請自行核對修正。<a href="#" id="clInfoReset">還原成預設</a></div>';
   else if(f==='intro')b='<div class="field"><label>城堡簡介</label><textarea id="clE_intro" rows="9" style="width:100%;resize:vertical">'+escH(L.intro||'')+'</textarea><div class="hint">字數太多時，書頁上的字會自動縮小</div></div>';
@@ -5679,7 +5685,8 @@ function clEditSave(){
   var no=st.no,f=st.f,L=castleLogs[no]=castleLogs[no]||{};
   function url(id){var v=clEl(id).value.trim();if(v&&!/^https?:\/\//i.test(v)){alert('網址需以 http:// 或 https:// 開頭');return null;}return v;}
   function setOrDel(k,v){if(v)L[k]=v;else delete L[k];}
-  if(f==='addr'){var a=clEl('clE_addr').value.trim();if(a===(CASTLE_INFO[no]||{}).addr)delete L.addr;else L.addr=a;}
+  if(f==='stamp'){var zv=+clEl('clE_stz').value;if(zv&&zv!==150)L.stampScale=zv;else delete L.stampScale;}
+  else if(f==='addr'){var a=clEl('clE_addr').value.trim();if(a===(CASTLE_INFO[no]||{}).addr)delete L.addr;else L.addr=a;}
   else if(f==='sketch'){var u=url('clE_sketch');if(u===null)return;setOrDel('sketch',u);}
   else if(f==='photo'){var u2=url('clE_photo');if(u2===null)return;setOrDel('photo',u2);}
   else if(f==='info'){['year','builder','lord','type'].forEach(function(k){var v=clEl('clE_'+k).value.trim();if(v===((CASTLE_INFO[no]||{})[k]||''))delete L[k];else L[k]=v;});}
@@ -5721,6 +5728,7 @@ clEl('clEditModal').addEventListener('click',function(e){
   if(e.target.id==='clStarClr'){e.preventDefault();st.rating=0;clEl('clStarsE').innerHTML=clStarsEditHTML(0);clStarShow();return;}
   var w=e.target.closest('#clWxE button');
   if(w){var v=w.dataset.w,i=st.wx.indexOf(v);if(i>=0)st.wx.splice(i,1);else st.wx.push(v);w.classList.toggle('on');return;}
+  if(e.target.id==='clStampGo'){e.preventDefault();var sn=st.no;clEditClose();clEditStamp(sn);return;}
   if(e.target.id==='clInfoReset'){e.preventDefault();var d=CASTLE_INFO[st.no]||{};['year','builder','lord','type'].forEach(function(k){clEl('clE_'+k).value=d[k]||'';});}
 });
 clEl('clSpread').addEventListener('click',function(e){
