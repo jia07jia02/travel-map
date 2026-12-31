@@ -709,6 +709,7 @@ header{position:fixed;top:0;left:0;right:0;height:var(--hh);background:var(--whi
 .jp-spot-chip{font-size:11px;color:var(--ink-l);padding-left:10px;position:relative;line-height:1.6;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .jp-spot-chip::before{content:'·';position:absolute;left:2px;color:var(--sage)}
 .jp-note{font-size:10px;color:var(--ink-l);line-height:1.6;white-space:pre-wrap;margin-top:3px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.jp-note-top{margin:0;padding:0 16px 8px;font-size:11px}
 .jp-add-day{margin:10px 16px;padding:6px 12px;background:transparent;border:1px dashed var(--border);border-radius:6px;font-size:11px;color:var(--ink-l);cursor:pointer;width:calc(100% - 32px);transition:all .15s;font-family:inherit}
 .jp-add-day:hover{border-color:var(--sage);color:var(--ink);background:var(--surface)}
 /* Journey edit modal */
@@ -754,6 +755,7 @@ header{position:fixed;top:0;left:0;right:0;height:var(--hh);background:var(--whi
 .sh-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
 .sh-card{border-radius:8px;border:1px solid var(--border);overflow:hidden;background:var(--white);cursor:pointer;transition:all .15s}
 .sh-card:hover{box-shadow:0 3px 12px var(--shadow)}
+.sh-card.st-hl{border-color:#4A6080;box-shadow:0 0 0 2px #4A6080}
 .sh-cover{width:100%;aspect-ratio:4/3;object-fit:cover;display:block;background:var(--surface)}
 .sh-cover-ph{width:100%;aspect-ratio:4/3;display:flex;align-items:center;justify-content:center;font-size:26px;background:var(--surface);color:var(--ink-xl)}
 .sh-body{padding:6px 8px 8px}
@@ -1508,7 +1510,7 @@ header{position:fixed;top:0;left:0;right:0;height:var(--hh);background:var(--whi
 </div>
 
 <script>
-var APP_VERSION='1.6';
+var APP_VERSION='1.6.2';
 
 var DEF_QUESTS=[
   {id:'q1',icon:'⛩',name:'東京十社巡禮',desc:'收集紀念繪馬，共 10 社',items:[
@@ -4077,6 +4079,8 @@ function stCover(st){
   for(var i=0;i<st.stamps.length;i++){var p=st.stamps[i].photos||[];for(var j=0;j<p.length;j++)if(p[j].data)return p[j].data;}
   return null;
 }
+var stHlId=null;
+function stSortStamps(a){return a.slice().sort(function(x,y){var dx=x.date||'',dy=y.date||'';if(!dx&&!dy)return 0;if(!dx)return 1;if(!dy)return -1;return dx<dy?1:dx>dy?-1:0;});}
 function stLatestDate(st){var d='';st.stamps.forEach(function(x){if(x.date&&x.date>d)d=x.date;});return d;}
 function stNormName(n){return String(n||'').trim().replace(/(車站|駅|站)$/,'');}
 
@@ -4087,7 +4091,7 @@ function stCardHTML(st){
   var img=cv
     ?'<img class="sh-cover sq" src="'+escH(resolveImgUrl(cv))+'" alt="" style="cursor:zoom-in" onclick="event.stopPropagation();APP.stView(\''+st.id+'\')" onerror="this.style.opacity=.3">'
     :'<div class="sh-cover-ph sq">🚉</div>';
-  return'<div class="sh-card sh-item" onclick="APP.stEdit(\''+st.id+'\')">'+img+
+  return'<div class="sh-card sh-item'+(stHlId===st.id?' st-hl':'')+'" data-stid="'+st.id+'" onclick="APP.stEdit(\''+st.id+'\')">'+img+
     (pc>1?'<div class="sh-item-cnt">'+pc+'</div>':'')+
     '<div class="sh-body"><div class="sh-name">'+escH(st.name)+'</div>'+
     (st.line?'<div class="sh-meta" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+escH(st.line)+'</div>':'')+
@@ -4137,6 +4141,7 @@ function renderStationTab(){
   var grid='<div class="sh-grid">'+(list.length?list.map(stCardHTML).join(''):
     '<div class="sh-empty" style="line-height:2">'+(stations.length?'這個範圍還沒有車站':'還沒有駅スタンプ<br>點擊右上角「新增駅スタンプ」開始記錄！')+'</div>')+'</div>';
   c.innerHTML=bar+'<div style="flex:1;overflow-y:auto;padding:14px 18px;scrollbar-width:thin;scrollbar-color:var(--border) transparent">'+pills+grid+'</div>';
+  if(stHlId){var hl=c.querySelector('.st-hl');stHlId=null;if(hl)setTimeout(function(){hl.scrollIntoView({block:'center'});},30);}
 }
 function stView(id){
   var st=stGet(id);if(!st)return;
@@ -4262,7 +4267,7 @@ function openStationEditModal(id,preset){
   document.getElementById('stnLineList').innerHTML=opts;
   stFillSpotOptions(st?st.spotId:(preset.spotId!=null?preset.spotId:null),stEditId);
   stUpdateMapBtn();
-  stEntries=st?st.stamps.map(function(x){return{id:x.id,type:x.type,date:x.date||'',note:x.note||'',photos:(x.photos||[]).map(function(p){return{data:p.data,caption:p.caption||''};})};}):[stNewEntry('實體')];
+  stEntries=st?stSortStamps(st.stamps).map(function(x){return{id:x.id,type:x.type,date:x.date||'',note:x.note||'',photos:(x.photos||[]).map(function(p){return{data:p.data,caption:p.caption||''};})};}):[stNewEntry('實體')];
   stEntries.forEach(function(en){if(!en.photos.length)en.photos.push({data:'',caption:''});});
   renderStEntries();
   document.getElementById('stnDel').style.display=st?'':'none';
@@ -4320,7 +4325,24 @@ document.getElementById('stnSave').addEventListener('click',function(){
     clean.push({id:en.id,type:en.type,date:en.date||'',note:note,photos:photos});
   }
   clean.forEach(function(x){if(!x.id)x.id='sk'+(nextSkid++);});
+  clean=stSortStamps(clean);
   var st;
+  if(!stEditId){
+    var nn=stNormName(name);
+    var dup=stations.find(function(x){return x.pref===pref&&stNormName(x.name)===nn;});
+    if(dup&&confirm('「'+dup.name+'」（'+dup.pref+'）已經有紀錄了。\n\n按「確定」：把這次的印章加進既有的卡片\n按「取消」：另外建立一張新卡片')){
+      dup.stamps=stSortStamps(dup.stamps.concat(clean));
+      if(!dup.line&&line)dup.line=line;
+      if(dup.spotId==null&&spotId!=null)dup.spotId=spotId;
+      stFilterRegion=dup.region;if(stFilterPref&&stFilterPref!==dup.pref)stFilterPref='';
+      saveDB().then(function(){
+        closeStationEditModal();
+        if(document.getElementById('stampBookModal').classList.contains('open')&&sbActiveTab==='sbst')renderStationTab();
+        shRefreshSpotUI();
+      });
+      return;
+    }
+  }
   if(stEditId){
     st=stGet(stEditId);if(!st)return;
     st.name=name;st.line=line;st.region=region;st.pref=pref;st.spotId=spotId;st.stamps=clean;
@@ -4354,7 +4376,7 @@ function stSpotSectionHTML(spot){
   var st=stationBySpot(spot.id);
   if(st){
     var c=stCounts(st);
-    return'<div class="sh-spot-sec st-spot"><div class="sh-spot-hd"><span class="sh-spot-title">🚉 駅スタンプ</span><button class="pbtn" onclick="APP.openStationForSpot('+spot.id+')">查看</button></div>'+
+    return'<div class="sh-spot-sec st-spot"><div class="sh-spot-hd"><span class="sh-spot-title">🚉 駅スタンプ</span><span><button class="pbtn" onclick="APP.openStationForSpot('+spot.id+')">查看</button> <button class="pbtn" onclick="APP.stEdit(\''+st.id+'\')">編輯</button></span></div>'+
       '<div class="sh-spot-bd">'+escH(st.name)+'：實體 '+c.p+' ・ ekitag '+c.e+'</div></div>';
   }
   return'<div class="sh-spot-sec st-spot"><div class="sh-spot-hd"><span class="sh-spot-title">🚉 駅スタンプ</span><button class="pbtn" onclick="APP.stCreateFromSpot('+spot.id+')">＋ 建立</button></div>'+
@@ -4906,12 +4928,12 @@ function renderJourneyDays(j){
         +'<div class="jp-day-title">'+(day.title||'')+'</div>'
         +'<button class="jp-day-edit" data-jid="'+j.id+'" data-did="'+day.id+'">✏️</button>'
       +'</div>'
-      +(daySpots.length||day.cover||day.note?
+      +(day.note?'<div class="jp-note jp-note-top">'+day.note+'</div>':'')
+      +(daySpots.length||day.cover?
         '<div class="jp-day-body"><div class="jp-day-content">'
           +(day.cover?'<img class="jp-day-img" src="'+resolveImgUrl(day.cover)+'" alt="'+day.title+'">':'')
           +'<div class="jp-day-right">'
             +(daySpots.length?'<div class="jp-day-spots">'+daySpots.slice(0,5).map(function(n){return'<div class="jp-spot-chip">'+n+'</div>';}).join('')+(daySpots.length>5?'<div class="jp-spot-chip" style="opacity:.5">…還有'+(daySpots.length-5)+'個</div>':'')+'</div>':'')
-            +(day.note?'<div class="jp-note">'+day.note+'</div>':'')
           +'</div>'
         +'</div></div>'
         :'')
@@ -5236,7 +5258,7 @@ var APP={
   stNew:            function(){openStationEditModal(null,{region:stFilterRegion,pref:stFilterPref});},
   stEdit:           function(id){openStationEditModal(id);},
   stView:           function(id){stView(id);},
-  openStationForSpot:function(spotId){var st=stationBySpot(spotId);if(!st)return;sbActiveTab='sbst';stFilterRegion=st.region;stFilterPref='';openStampModal();openStationEditModal(st.id);},
+  openStationForSpot:function(spotId){var st=stationBySpot(spotId);if(!st)return;sbActiveTab='sbst';stFilterRegion=st.region;stFilterPref=st.pref;stHlId=st.id;openStampModal();},
   stCreateFromSpot: function(spotId){var sp=spots.find(function(x){return x.id===spotId;});if(!sp)return;openStationEditModal(null,{name:sp.name,spotId:sp.id});},
   openShrineForSpot:function(spotId){var sh=shrineBySpot(spotId);if(sh)openShrineModal(sh.id);},
   shCreateFromSpot: function(spotId){var sp=spots.find(function(x){return x.id===spotId;});if(!sp)return;openShrineEditModal(null,{name:sp.name,spotId:sp.id,kind:sp.catId==='c9'?'寺院':'神社'});},
