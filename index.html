@@ -1667,7 +1667,7 @@ body.cl-open #spotBack{z-index:5500}
 </div>
 
 <script>
-var APP_VERSION='1.9.1';
+var APP_VERSION='1.9.2';
 
 var DEF_QUESTS=[
   {id:'q1',icon:'⛩',name:'東京十社巡禮',desc:'收集紀念繪馬，共 10 社',items:[
@@ -5575,10 +5575,10 @@ var CL_KLAY={1:{rows:6,sl:[[304,1602]]},2:{rows:5.5,sl:[[304,1147],[834,1602]]},
 function clKamons(L){var k=(L.kamons&&L.kamons.length)?L.kamons:(L.kamon?[{url:L.kamon}]:[]);return k.filter(function(x){return x&&x.url;});}
 function clKGeom(cx,by,rows,a){
   var R=CL_KR,h=Math.max(2,Math.round(2*rows/Math.sqrt(a||1))/2);h=Math.min(h,rows+2);
-  var w=h*R*a,maxW=2*Math.min(cx-103,1095-cx);
-  if(w>maxW){w=maxW;}
-  var hh=Math.min(h*R,w/(a||1));if(w>hh*a)w=hh*a;
-  return{l:cx-w/2,t:by-hh,w:w,h:hh};
+  var w=h*R*a,hh=h*R;
+  if(w>992){w=992;hh=w/a;}
+  var l=cx-w/2;if(l<103)l=103;if(l+w>1095)l=1095-w;
+  return{l:l,t:by-hh,w:w,h:hh};
 }
 function clKFit(img){
   var d=img.parentNode,a=img.naturalWidth/img.naturalHeight;if(!(a>0))return;
