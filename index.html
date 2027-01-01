@@ -830,12 +830,12 @@ header{position:fixed;top:0;left:0;right:0;height:var(--hh);background:var(--whi
 .cl-photo .pi .cl-ph{font-size:26px;font-style:normal;text-align:center;line-height:1.7}
 .cl-rule1,.cl-rule2{position:absolute;pointer-events:none;background-image:repeating-linear-gradient(to bottom,transparent 0,transparent calc(65px - var(--lh,3px)),rgba(181,139,92,.8) calc(65px - var(--lh,3px)),rgba(181,139,92,.8) 65px)}
 .cl-rule1{left:103px;top:172px;width:402px;height:522px}
-.cl-rule2{left:103px;top:692px;width:935px;height:912px}
+.cl-rule2{left:103px;top:692px;width:992px;height:912px}
 .cl-km{position:absolute;pointer-events:none;mix-blend-mode:multiply;opacity:.95}
 .cl-km.err{mix-blend-mode:normal;border:3px dashed rgba(200,60,60,.7);color:#c33;font-size:24px;line-height:1.5;white-space:pre-line;display:flex;align-items:center;justify-content:center;text-align:center;background:rgba(255,255,255,.7)}
 .cl-km img{width:100%;height:100%;object-fit:contain;display:block;filter:url(#clTint)}
 .cl-kchip{left:850px;top:1610px;width:172px;height:32px;line-height:28px;text-align:center;font-size:19px;color:rgba(107,68,35,.6);border:2px dashed rgba(181,139,92,.7);border-radius:8px;z-index:4;background:rgba(255,255,255,.85)}
-.cl-notes{left:103px;top:172px;width:935px;height:1430px;font-size:36px;line-height:65px;color:#5a3a1c;overflow:hidden;white-space:pre-wrap;word-break:break-all;font-weight:500}
+.cl-notes{left:103px;top:172px;width:992px;height:1430px;font-size:36px;line-height:65px;color:#5a3a1c;overflow:hidden;white-space:pre-wrap;word-break:break-all;font-weight:500}
 .cl-notes .sp{float:right;width:533px;height:585px}
 .cl-notes.ed:hover{outline:3px dashed rgba(55,138,221,.75);outline-offset:4px}
 .cl-notes .cl-ph{font-size:30px}
@@ -1667,7 +1667,7 @@ body.cl-open #spotBack{z-index:5500}
 </div>
 
 <script>
-var APP_VERSION='1.8.7';
+var APP_VERSION='1.9.1';
 
 var DEF_QUESTS=[
   {id:'q1',icon:'⛩',name:'東京十社巡禮',desc:'收集紀念繪馬，共 10 社',items:[
@@ -5570,14 +5570,26 @@ function clLeftHTML(no){
     '<div class="r r3"><span class="a">心　　境</span><span class="b">'+escH(L.mood||'')+'</span></div></div>';
   return h;
 }
-var CL_KL={bl:120,ml:120};var CL_KOP={bl:'left center',ml:'left center'};var CL_KC={bl:[310,1400],ml:[310,880],bc:[600,1450],br:[830,1410],mr:[830,1150]};var CL_KSZ={s:300,m:380,l:460};
-var CL_KPOS_NAMES=[['','自動'],['bl','左下'],['ml','左中'],['bc','中下'],['br','右下'],['mr','右中']];
+var CL_KR=65;
+var CL_KLAY={1:{rows:6,sl:[[304,1602]]},2:{rows:5.5,sl:[[304,1147],[834,1602]]},3:{rows:5,sl:[[304,1017],[834,1309.5],[304,1602]]}};
 function clKamons(L){var k=(L.kamons&&L.kamons.length)?L.kamons:(L.kamon?[{url:L.kamon}]:[]);return k.filter(function(x){return x&&x.url;});}
+function clKGeom(cx,by,rows,a){
+  var R=CL_KR,h=Math.max(2,Math.round(2*rows/Math.sqrt(a||1))/2);h=Math.min(h,rows+2);
+  var w=h*R*a,maxW=2*Math.min(cx-103,1095-cx);
+  if(w>maxW){w=maxW;}
+  var hh=Math.min(h*R,w/(a||1));if(w>hh*a)w=hh*a;
+  return{l:cx-w/2,t:by-hh,w:w,h:hh};
+}
+function clKFit(img){
+  var d=img.parentNode,a=img.naturalWidth/img.naturalHeight;if(!(a>0))return;
+  var g=clKGeom(+d.dataset.cx,+d.dataset.by,+d.dataset.rows,a);
+  d.style.left=g.l+'px';d.style.top=g.t+'px';d.style.width=g.w+'px';d.style.height=g.h+'px';
+}
 function clKamonHTML(L){
-  var ks=clKamons(L),auto=ks.length>2?['ml','mr','bl']:ks.length>1?['ml','br']:['bl'];
-  return ks.slice(0,3).map(function(k,i){
-    var pk=CL_KC[k.pos||auto[i]]?(k.pos||auto[i]):'bl',c=CL_KC[pk],z=CL_KSZ[k.size]||CL_KSZ.m,lx=CL_KL[pk]!=null?CL_KL[pk]:c[0]-z/2;
-    return'<div class="cl-km" style="left:'+lx+'px;top:'+(c[1]-z/2)+'px;width:'+z+'px;height:'+z+'px"><img src="'+escH(resolveImgUrl(k.url))+'" alt="" referrerpolicy="no-referrer" style="object-position:'+(CL_KOP[pk]||'center')+'" onerror="clKErr(this)"></div>';
+  var ks=clKamons(L).slice(0,3),lay=CL_KLAY[ks.length];if(!lay)return'';
+  return ks.map(function(k,i){
+    var sl=lay.sl[i],rows=lay.rows+(k.size==='s'?-1:k.size==='l'?1:0),by=sl[1]+(k.off?CL_KR/2:0),z=rows*CL_KR;
+    return'<div class="cl-km" data-cx="'+sl[0]+'" data-by="'+by+'" data-rows="'+rows+'" style="left:'+(sl[0]-z/2)+'px;top:'+(by-z)+'px;width:'+z+'px;height:'+z+'px"><img src="'+escH(resolveImgUrl(k.url))+'" alt="" referrerpolicy="no-referrer" onload="clKFit(this)" onerror="clKErr(this)"></div>';
   }).join('');
 }
 function clRightHTML(no){
@@ -5698,7 +5710,7 @@ function clOpenEdit(no,f){
   else if(f==='notes')b='<div class="field"><label>攻城心得</label><textarea id="clE_notes" rows="10" style="width:100%;resize:vertical">'+escH(L.notes||'')+'</textarea></div>';
   else if(f==='kamon'){
     var ks=clKamons(L);
-    b=[0,1,2].map(function(i){var k=ks[i]||{};return'<div class="field"><label>家紋 '+(i+1)+(i?'（選填）':'')+'</label><input type="text" id="clE_k'+i+'" placeholder="圖片網址 https://..." value="'+escH(k.url||'')+'"><div style="margin-top:6px;display:flex;align-items:center;gap:8px;font-size:12px;color:var(--ink-l)">位置<select id="clE_kp'+i+'" style="width:auto;padding:4px 8px">'+CL_KPOS_NAMES.map(function(o){return'<option value="'+o[0]+'"'+((k.pos||'')===o[0]?' selected':'')+'>'+o[1]+'</option>';}).join('')+'</select>大小<select id="clE_ks'+i+'" style="width:auto;padding:4px 8px">'+[['s','小'],['m','中'],['l','大']].map(function(o){return'<option value="'+o[0]+'"'+((k.size||'m')===o[0]?' selected':'')+'>'+o[1]+'</option>';}).join('')+'</select></div></div>';}).join('')+'<div class="hint">最多 3 個家紋（位置選「自動」時）：1 個放左下；2 個時第一個在左中、第二個在右下角；3 個時依序放左中、右中、左下。圖片會自動轉成淡褐色，背景白色會自動變透明。清空網址即移除。</div>';
+    b=[0,1,2].map(function(i){var k=ks[i]||{};return'<div class="field"><label>家紋 '+(i+1)+(i?'（選填）':'')+'</label><input type="text" id="clE_k'+i+'" placeholder="圖片網址 https://..." value="'+escH(k.url||'')+'"><div style="margin-top:6px;display:flex;align-items:center;gap:8px;font-size:12px;color:var(--ink-l)">大小<select id="clE_ks'+i+'" style="width:auto;padding:4px 8px">'+[['s','小（少一行）'],['m','標準'],['l','大（多一行）']].map(function(o){return'<option value="'+o[0]+'"'+((k.size||'m')===o[0]?' selected':'')+'>'+o[1]+'</option>';}).join('')+'</select>對齊<select id="clE_ko'+i+'" style="width:auto;padding:4px 8px"><option value="">預設</option><option value="1"'+(k.off?' selected':'')+'>下移半行</option></select></div></div>';}).join('')+'<div class="hint">最多 3 個家紋，位置依數量自動排版：1 個在左下；2 個在左中與右下；3 個呈 S 型（左中、右中、左下）。框的高度貼合橫線，寬度依圖片比例自動調整（扁長或狹長的圖也會填滿框）。請先把圖片裁到貼邊。圖片會自動轉成淡褐色，背景白色會自動變透明。清空網址即移除。</div>';
   }
   else if(f==='score'){
     b='<div class="field"><label>登城難度</label><div class="cl-stars" id="clStarsE">'+clStarsEditHTML(clEditState.rating)+'</div><div class="hint"><span id="clStarVal"></span>　<a href="#" id="clStarClr">清除</a></div></div>'+
@@ -5725,7 +5737,7 @@ function clEditSave(){
   else if(f==='intro')setOrDel('intro',clEl('clE_intro').value.trim());
   else if(f==='quote')setOrDel('quote',clEl('clE_quote').value.trim());
   else if(f==='notes')setOrDel('notes',clEl('clE_notes').value.replace(/\s+$/,''));
-  else if(f==='kamon'){var arr=[];for(var i=0;i<3;i++){var u3=url('clE_k'+i);if(u3===null)return;if(u3){var o={url:u3},pp=clEl('clE_kp'+i).value;if(pp)o.pos=pp;var zz=clEl('clE_ks'+i).value;if(zz&&zz!=='m')o.size=zz;arr.push(o);}}delete L.kamon;if(arr.length)L.kamons=arr;else delete L.kamons;}
+  else if(f==='kamon'){var arr=[];for(var i=0;i<3;i++){var u3=url('clE_k'+i);if(u3===null)return;if(u3){var o={url:u3};if(clEl('clE_ko'+i).value)o.off=1;var zz=clEl('clE_ks'+i).value;if(zz&&zz!=='m')o.size=zz;arr.push(o);}}delete L.kamon;if(arr.length)L.kamons=arr;else delete L.kamons;}
   else if(f==='score'){if(st.rating)L.rating=st.rating;else delete L.rating;if(st.wx.length)L.weather=st.wx;else delete L.weather;setOrDel('mood',clEl('clE_mood').value.trim());}
   if(!Object.keys(L).length)delete castleLogs[no];
   saveDB().then(function(){clEditClose();clRenderPages();});
